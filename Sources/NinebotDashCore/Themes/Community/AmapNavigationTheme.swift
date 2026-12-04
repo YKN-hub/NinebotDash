@@ -93,11 +93,13 @@ public func drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, r
             )
         }
 
-        // Speed (top-right) — the primary readout during navigation.
+        // Speed (right side, mid-height) — the primary readout during navigation.
+        // Positioned in the open map area (clear of the top turn banner and the bottom
+        // footer distance/time) so the enlarged map never covers it.
         let speed = iMax(0, roundInt(ctx.s.speedKmh))
-        let speedPt = dMin(mSp(m, speed >= 100 ? 72.0 : 88.0), work.width * 0.24)
+        let speedPt = dMin(mSp(m, speed >= 100 ? 64.0 : 78.0), work.width * 0.20)
         let speedX = work.maxX - mWx(m, 16.0)
-        let speedY = work.minY + mHy(m, 62.0)
+        let speedY = work.minY + mHy(m, 190.0)
         canvas.drawRadialGlow(cx: speedX, cy: speedY, radius: mPx(m, 150.0), innerColor: rgba(0.0, 0.0, 0.0, 0.66), outerColor: rgba(0.0, 0.0, 0.0, 0.0))
         canvas.drawText(text: "\(speed)", x: speedX, y: speedY, size: speedPt, weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.right, monoDigits: true, glowColor: rgba(0.0, 0.0, 0.0, 0.90))
         canvas.drawText(text: "km/h", x: speedX, y: speedY + mHy(m, 23.0), size: mSp(m, 14.0), weight: DashFontWeight.bold, color: pal.accentPrimary, align: DashTextAlign.right)
