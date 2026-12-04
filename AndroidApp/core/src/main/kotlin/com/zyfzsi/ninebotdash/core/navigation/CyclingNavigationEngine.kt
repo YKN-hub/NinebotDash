@@ -378,7 +378,7 @@ class CyclingNavigationEngine {
             lookaheadRouteBearingLocked(bestSegIdx, smoothedHeadingDeg)
         }
 
-        val projZoom = tileAlignment?.zoom ?: 16
+        val projZoom = tileAlignment?.zoom ?: 17
         val tileMpp = GeoCoordMath.metersPerPixel(cameraGcj.latitude, projZoom)
         val effectiveScale = min(2.2, max(0.65, tileMpp / max(0.5, smoothedMetersPerPx)))
         val effectiveMpp = tileMpp / effectiveScale
@@ -644,7 +644,7 @@ class CyclingNavigationEngine {
         val tileProj: TileProj
         val effectiveMpp: Double
         if (!simpleMode && gcjPoint != null) {
-            val projZoom = tileAlignment?.zoom ?: 16
+            val projZoom = tileAlignment?.zoom ?: 17
             val tileMpp = GeoCoordMath.metersPerPixel(gcjPoint.latitude, projZoom)
             val effScale = min(2.2, max(0.65, tileMpp / max(0.5, smoothedMetersPerPx)))
             effectiveMpp = tileMpp / effScale
