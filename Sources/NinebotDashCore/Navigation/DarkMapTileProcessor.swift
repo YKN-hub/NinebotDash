@@ -16,7 +16,7 @@ public final class DarkMapTileProcessor {
     }
 
     public static let tileZoom = 16
-    public static let tileSizePx = 512
+    public static let tileSizePx = 1024
     public static let gridStepPx = 128.0
     private static let maxCachedTiles = 24
     private static let maxFailedCells = 64
@@ -104,7 +104,7 @@ public final class DarkMapTileProcessor {
                 let riderWorld = GeoCoordMath.latLngToWorldPx(gcjPoint, zoom: prev.cell.zoom)
                 let dx = abs(riderWorld.x - prev.cell.centerWorldPx.x)
                 let dy = abs(riderWorld.y - prev.cell.centerWorldPx.y)
-                if dx <= 156.0 && dy <= 156.0 {
+                if dx <= 312.0 && dy <= 312.0 {
                     return prev
                 }
             }
