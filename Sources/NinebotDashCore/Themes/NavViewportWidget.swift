@@ -124,6 +124,12 @@ private func drawMapNavContent(
     let riderY = box.y + box.height * 0.718
     let heading = (nav.hasMapBackdrop || isActive) ? nav.mapHeadingDeg : s.headingDegrees
 
+    // Full-bleed map scale: widen-only so the raster covers the viewport width on wide
+    // (phone preview / 7") frames. `vpScale` alone is height-limited there, leaving black
+    // bars at the sides. Route polylines are painted with the SAME widened scale below, so
+    // streets and the turn ribbon stay locked 1:1 (no drift between raster and vector).
+    let mapVpScale = dMax(vpScale, mapRect.width / 228.0)
+
     drawNavHorizonGrid(
         canvas: canvas,
         riderX: riderX,
@@ -136,8 +142,8 @@ private func drawMapNavContent(
 
     if nav.hasMapBackdrop {
         let tilePx = 1024.0
-        // Lockstep `vpScale` keeps raster streets aligned 1:1 with projected vector route points!
-        let drawSize = tilePx * dMax(0.25, nav.mapBackdropScale) * vpScale
+        // Lockstep `mapVpScale` keeps raster streets aligned 1:1 with projected vector route points.
+        let drawSize = tilePx * dMax(0.25, nav.mapBackdropScale) * mapVpScale
         let anchorX = 0.5 + (nav.mapBackdropOffsetX / tilePx)
         let anchorY = 0.5 + (nav.mapBackdropOffsetY / tilePx)
         canvas.drawImage(
@@ -160,14 +166,14 @@ private func drawMapNavContent(
             nav: nav,
             riderX: riderX,
             riderY: riderY,
-            vpScale: vpScale,
+            vpScale: mapVpScale,
             alpha: alpha,
             accent: accent,
             pal: pal
         )
     }
 
-    drawNavRiderDelta(canvas: canvas, x: riderX, y: riderY, vpScale: vpScale, alpha: alpha, accent: accent)
+    drawNavRiderDelta(canvas: canvas, x: riderX, y: riderY, vpScale: mapVpScale, alpha: alpha, accent: accent)
     drawNavNorthMarker(
         canvas: canvas,
         mapRect: mapRect,
