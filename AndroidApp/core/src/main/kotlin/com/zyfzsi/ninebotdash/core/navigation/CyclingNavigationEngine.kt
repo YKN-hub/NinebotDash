@@ -529,10 +529,10 @@ class CyclingNavigationEngine {
     }
 
     private fun selectHudMetersPerPx(speedKmh: Double, distToTurnMeters: Double): Double = when {
-        distToTurnMeters > 0.0 && distToTurnMeters < 110.0 -> 1.25
-        speedKmh >= 42.0 -> 2.30
-        speedKmh >= 24.0 -> 1.80
-        else -> 1.45
+        distToTurnMeters > 0.0 && distToTurnMeters < 110.0 -> 0.90
+        speedKmh >= 42.0 -> 1.55
+        speedKmh >= 24.0 -> 1.20
+        else -> 0.95
     }
 
     private fun projectMercatorPoint(
@@ -618,7 +618,7 @@ class CyclingNavigationEngine {
         val offX = cameraWorld.x - tile.centerWorldPx.x
         val offY = cameraWorld.y - tile.centerWorldPx.y
         val maxReachSrcPx = 198.0 / max(0.65, effectiveScale)
-        val maxAllowedOffset = max(96.0, 256.0 - maxReachSrcPx * 0.55)
+        val maxAllowedOffset = max(192.0, 512.0 - maxReachSrcPx * 0.55)
         if (abs(offX) > maxAllowedOffset || abs(offY) > maxAllowedOffset) {
             return TileProj(false, 0.0, 0.0, 1.0, 0)
         }
