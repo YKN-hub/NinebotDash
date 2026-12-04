@@ -100,13 +100,14 @@ fun drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, reactiveF
         canvas.drawText(text = remainDistText, x = etaX, y = etaY, size = mSp(m, 30.0), weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.LEFT, monoDigits = true, glowColor = rgba(0.0, 0.0, 0.0, 0.85))
         canvas.drawText(text = "预计 ${etaText}", x = etaX, y = etaY + mHy(m, 22.0), size = mSp(m, 15.0), weight = DashFontWeight.BOLD, color = pal.accentPrimary, align = DashTextAlign.LEFT, monoDigits = true)
 
-        // Power load-out + voltage (bottom-right).
-        val loadY = work.maxY - mHy(m, 46.0)
-        drawSharedLoadReadoutWidget(canvas = canvas, slot = SlotPlacement(rect = DashRect(x = work.maxX - mWx(m, 200.0), y = loadY, width = mWx(m, 180.0), height = mHy(m, 58.0)), alpha = 1.0, scale = 1.0), ctx = ctx, pal = pal, skew = 0.0, showSubtitle = false)
+        // Power load-out + voltage (bottom-right) — kept fully inside the work rect so the
+        // voltage line never spills past the bottom edge and collide with the watt value.
+        val loadY = work.maxY - mHy(m, 90.0)
+        drawSharedLoadReadoutWidget(canvas = canvas, slot = SlotPlacement(rect = DashRect(x = work.maxX - mWx(m, 200.0), y = loadY, width = mWx(m, 180.0), height = mHy(m, 64.0)), alpha = 1.0, scale = 1.0), ctx = ctx, pal = pal, skew = 0.0, showSubtitle = false)
         val _opt1 = ctx.battery.voltageText
         if (_opt1 != null) {
             val vt = _opt1
-            canvas.drawText(text = vt, x = work.maxX - mWx(m, 16.0), y = loadY + mHy(m, 58.0), size = mSp(m, 14.0), weight = DashFontWeight.BOLD, color = pal.textSecondary, align = DashTextAlign.RIGHT, monoDigits = true)
+            canvas.drawText(text = vt, x = work.maxX - mWx(m, 16.0), y = loadY + mHy(m, 74.0), size = mSp(m, 14.0), weight = DashFontWeight.BOLD, color = pal.textSecondary, align = DashTextAlign.RIGHT, monoDigits = true)
         }
     } else {
         val stage = resolveResponsiveStage(ctx = ctx, policy = UpperLayoutPolicy.EXPAND_HERO_WHEN_NO_NAV)
