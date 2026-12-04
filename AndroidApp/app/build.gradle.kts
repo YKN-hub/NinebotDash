@@ -142,6 +142,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
+    // AMap (高德) Android SDK — provides vector map + navigation rendering
+    // Note: navi-3dmap already bundles the 3D map SDK; do NOT add map3d separately.
+    // Version must be an exact published tag (mavenCentral navi-3dmap), not `latest.integration`.
+    implementation("com.amap.api:navi-3dmap:9.8.3_3dmap9.8.3")
+
     val composeBom = platform("androidx.compose:compose-bom:2024.11.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
