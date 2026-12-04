@@ -108,31 +108,31 @@ class AndroidDarkMapTileManager(private val appContext: Context) {
             val lum = (r * 77 + g * 150 + b * 29) ushr 8
 
             if (b > r + 18 && b > 175 && sat > 18) {
-                return Color.argb(255, 28, 62, 104)
+                return Color.argb(255, 44, 88, 140)
             }
             if (g > r + 10 && g >= b + 4 && lum > 150) {
-                return Color.argb(255, 34, 72, 50)
+                return Color.argb(255, 52, 100, 72)
             }
             if (r > b + 28 && g > b + 12 && r > 200) {
-                return Color.argb(255, 104, 138, 178)
+                return Color.argb(255, 126, 160, 200)
             }
             if (lum >= 249 && sat <= 6) {
-                return Color.argb(255, 78, 96, 122)
+                return Color.argb(255, 112, 132, 162)
             }
             if (lum >= 224 && sat <= 18) {
-                return Color.argb(255, 44, 58, 78)
+                return Color.argb(255, 70, 88, 112)
             }
             if (lum >= 186) {
                 val k = max(0, min(255, 245 - lum))
-                val cr = min(255, 46 + (k * 3) / 5)
-                val cg = min(255, 60 + (k * 4) / 5)
-                val cb = min(255, 82 + k)
+                val cr = min(255, 62 + (k * 3) / 5)
+                val cg = min(255, 80 + (k * 4) / 5)
+                val cb = min(255, 104 + k)
                 return Color.argb(255, cr, cg, cb)
             }
             val inv = max(0, min(255, 215 - lum))
-            val cr = min(170, 62 + inv / 3)
-            val cg = min(200, 84 + (inv * 2) / 5)
-            val cb = min(235, 116 + inv / 2)
+            val cr = min(190, 80 + inv / 3)
+            val cg = min(215, 104 + (inv * 2) / 5)
+            val cb = min(245, 138 + inv / 2)
             return Color.argb(255, cr, cg, cb)
         }
     }
