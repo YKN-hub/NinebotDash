@@ -26,6 +26,14 @@ import Foundation
 // mapBackdrop: true
 // continuousDynamic: false
 
+// Chinese compass direction for a heading in degrees (north-clocked, 8 sectors).
+private func amapNavigationChineseHeading(_ degrees: Double) -> String {
+    let normalized = ((degrees.truncatingRemainder(dividingBy: 360.0)) + 360.0).truncatingRemainder(dividingBy: 360.0)
+    let dirs = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
+    let idx = Int((normalized + 22.5) / 45.0) % 8
+    return dirs[idx]
+}
+
 private func makeAmapNavigationPalette() -> DashThemePalette {
     return DashThemePalette(
         isDark: true,
@@ -63,24 +71,42 @@ public func drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, r
         let fullMap = SlotPlacement(rect: work, alpha: 1.0, scale: 1.0)
         drawNavViewportWidget(canvas: canvas, slot: fullMap, slideOffsetX: 0.0, ctx: ctx, pal: pal, frameStyle: NavFrameStyle.seamlessVignette)
 
-        if hasPriorityTirePressure(ctx) {
-            let tpRect = DashRect(
-                x: work.minX + mWx(m, 16.0),
-                y: work.minY + mHy(m, 14.0),
-                width: dMax(mWx(m, 150.0), work.width * 0.20),
-                height: mHy(m, 22.0)
-            )
-            drawTirePressureWidget(canvas: canvas, rect: tpRect, ctx: ctx, pal: pal, showFrame: false)
-        }
+        // Chinese compass overlay (top-center) so 朝向 reads as 北/东北/东… instead of the English "N".
+        // Kept clear of the turn arrow (top-left) and speed (top-right).
+        let navHeading = ctx.effectiveNav.mapHeadingDeg
+        let navDir = amapNavigationChineseHeading(navHeading)
+        let compassCX = work.midX
+        let compassCY = work.minY + mHy(m, 34.0)
+        canvas.drawRadialGlow(cx: compassCX, cy: compassCY, radius: mPx(m, 70.0), innerColor: rgba(0.0, 0.0, 0.0, 0.72), outerColor: rgba(0.0, 0.0, 0.0, 0.0))
+        canvas.drawText(text: navDir, x: compassCX, y: compassCY, size: mSp(m, 26.0), weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.center, monoDigits: false, glowColor: rgba(0.0, 224.0, 255.0, 0.42))
+        canvas.drawText(text: "\(iMax(0, roundInt(navHeading)))°", x: compassCX, y: compassCY + mHy(m, 24.0), size: mSp(m, 13.0), weight: DashFontWeight.bold, color: pal.textSecondary, align: DashTextAlign.center, monoDigits: true)
 
+        // Speed (top-right) — the primary readout during navigation.
         let speed = iMax(0, roundInt(ctx.s.speedKmh))
         let speedPt = dMin(mSp(m, speed >= 100 ? 72.0 : 88.0), work.width * 0.24)
-        let anchorX = work.maxX - mWx(m, 16.0)
-        let anchorY = work.maxY - mHy(m, 70.0)
-        canvas.drawRadialGlow(cx: anchorX, cy: anchorY, radius: mPx(m, 150.0), innerColor: rgba(0.0, 0.0, 0.0, 0.66), outerColor: rgba(0.0, 0.0, 0.0, 0.0))
-        canvas.drawText(text: "\(speed)", x: anchorX, y: anchorY, size: speedPt, weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.right, monoDigits: true, glowColor: rgba(0.0, 0.0, 0.0, 0.90))
-        canvas.drawText(text: "km/h", x: anchorX, y: anchorY + mHy(m, 23.0), size: mSp(m, 14.0), weight: DashFontWeight.bold, color: pal.accentPrimary, align: DashTextAlign.right)
-        drawSharedLoadReadoutWidget(canvas: canvas, slot: SlotPlacement(rect: DashRect(x: work.maxX - mWx(m, 210.0), y: anchorY + mHy(m, 32.0), width: mWx(m, 190.0), height: mHy(m, 64.0)), alpha: 1.0, scale: 1.0), ctx: ctx, pal: pal, skew: 0.0, showSubtitle: false)
+        let speedX = work.maxX - mWx(m, 16.0)
+        let speedY = work.minY + mHy(m, 62.0)
+        canvas.drawRadialGlow(cx: speedX, cy: speedY, radius: mPx(m, 150.0), innerColor: rgba(0.0, 0.0, 0.0, 0.66), outerColor: rgba(0.0, 0.0, 0.0, 0.0))
+        canvas.drawText(text: "\(speed)", x: speedX, y: speedY, size: speedPt, weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.right, monoDigits: true, glowColor: rgba(0.0, 0.0, 0.0, 0.90))
+        canvas.drawText(text: "km/h", x: speedX, y: speedY + mHy(m, 23.0), size: mSp(m, 14.0), weight: DashFontWeight.bold, color: pal.accentPrimary, align: DashTextAlign.right)
+
+        // Remaining ETA + distance (left side, above the bottom edge).
+        let navState = ctx.effectiveNav
+        let remainDistText = navFormatRemainingDist(navState.remainingDistanceMeters)
+        let etaText = navFormatRemainingTime(navState.remainingDurationSeconds)
+        let etaX = work.minX + mWx(m, 14.0)
+        let etaY = work.maxY - mHy(m, 58.0)
+        canvas.drawRadialGlow(cx: etaX + mWx(m, 60.0), cy: etaY + mHy(m, 20.0), radius: mPx(m, 110.0), innerColor: rgba(0.0, 0.0, 0.0, 0.70), outerColor: rgba(0.0, 0.0, 0.0, 0.0))
+        canvas.drawText(text: "剩余", x: etaX, y: etaY - mHy(m, 22.0), size: mSp(m, 12.5), weight: DashFontWeight.bold, color: pal.textMuted, align: DashTextAlign.left)
+        canvas.drawText(text: remainDistText, x: etaX, y: etaY, size: mSp(m, 30.0), weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.left, monoDigits: true, glowColor: rgba(0.0, 0.0, 0.0, 0.85))
+        canvas.drawText(text: "预计 \(etaText)", x: etaX, y: etaY + mHy(m, 22.0), size: mSp(m, 15.0), weight: DashFontWeight.bold, color: pal.accentPrimary, align: DashTextAlign.left, monoDigits: true)
+
+        // Power load-out + voltage (bottom-right).
+        let loadY = work.maxY - mHy(m, 46.0)
+        drawSharedLoadReadoutWidget(canvas: canvas, slot: SlotPlacement(rect: DashRect(x: work.maxX - mWx(m, 200.0), y: loadY, width: mWx(m, 180.0), height: mHy(m, 58.0)), alpha: 1.0, scale: 1.0), ctx: ctx, pal: pal, skew: 0.0, showSubtitle: false)
+        if let vt = ctx.battery.voltageText {
+            canvas.drawText(text: vt, x: work.maxX - mWx(m, 16.0), y: loadY + mHy(m, 58.0), size: mSp(m, 14.0), weight: DashFontWeight.bold, color: pal.textSecondary, align: DashTextAlign.right, monoDigits: true)
+        }
     } else {
         let stage = resolveResponsiveStage(ctx: ctx, policy: UpperLayoutPolicy.expandHeroWhenNoNav)
         let hero = stage.upperHeroSlot.rect
