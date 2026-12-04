@@ -80,11 +80,13 @@ fun drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, reactiveF
             drawTirePressureWidget( canvas = canvas, rect = DashRect(x = work.minX + mWx(m, 12.0), y = work.minY + mHy(m, 70.0), width = dMax(mWx(m, 150.0), work.width * 0.20), height = mHy(m, 22.0)), ctx = ctx, pal = pal, showFrame = false )
         }
 
-        // Speed (top-right) — the primary readout during navigation.
+        // Speed (right side, mid-height) — the primary readout during navigation.
+        // Positioned in the open map area (clear of the top turn banner and the bottom
+        // footer distance/time) so the enlarged map never covers it.
         val speed = iMax(0, roundInt(ctx.s.speedKmh))
-        val speedPt = dMin(mSp(m,if (speed >= 100) 72.0 else 88.0), work.width * 0.24)
+        val speedPt = dMin(mSp(m,if (speed >= 100) 64.0 else 78.0), work.width * 0.20)
         val speedX = work.maxX - mWx(m, 16.0)
-        val speedY = work.minY + mHy(m, 62.0)
+        val speedY = work.minY + mHy(m, 190.0)
         canvas.drawRadialGlow(cx = speedX, cy = speedY, radius = mPx(m, 150.0), innerColor = rgba(0.0, 0.0, 0.0, 0.66), outerColor = rgba(0.0, 0.0, 0.0, 0.0))
         canvas.drawText(text = "${speed}", x = speedX, y = speedY, size = speedPt, weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.RIGHT, monoDigits = true, glowColor = rgba(0.0, 0.0, 0.0, 0.90))
         canvas.drawText(text = "km/h", x = speedX, y = speedY + mHy(m, 23.0), size = mSp(m, 14.0), weight = DashFontWeight.BOLD, color = pal.accentPrimary, align = DashTextAlign.RIGHT)
