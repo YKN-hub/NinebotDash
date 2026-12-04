@@ -95,12 +95,18 @@ private fun drawMapNavContent(canvas: DashCanvas, box: DashRect, vpScale: Double
     val riderY = box.y + box.height * 0.718
     val heading = if ((nav.hasMapBackdrop || isActive)) nav.mapHeadingDeg else s.headingDegrees
 
+    // Full-bleed map scale: widen-only so the raster covers the viewport width on wide
+    // (phone preview / 7") frames. `vpScale` alone is height-limited there, leaving black
+    // bars at the sides. Route polylines are painted with the SAME widened scale below, so
+    // streets and the turn ribbon stay locked 1:1 (no drift between raster and vector).
+    val mapVpScale = dMax(vpScale, mapRect.width / 228.0)
+
     drawNavHorizonGrid( canvas = canvas, riderX = riderX, riderY = riderY, vpScale = vpScale, headingDeg = heading, accent = accent, alpha = alpha )
 
     if (nav.hasMapBackdrop) {
         val tilePx = 1024.0
-        // Lockstep `vpScale` keeps raster streets aligned 1:1 with projected vector route points!
-        val drawSize = tilePx * dMax(0.25, nav.mapBackdropScale) * vpScale
+        // Lockstep `mapVpScale` keeps raster streets aligned 1:1 with projected vector route points.
+        val drawSize = tilePx * dMax(0.25, nav.mapBackdropScale) * mapVpScale
         val anchorX = 0.5 + (nav.mapBackdropOffsetX / tilePx)
         val anchorY = 0.5 + (nav.mapBackdropOffsetY / tilePx)
         canvas.drawImage( name = "__nav_map_backdrop", cx = riderX, cy = riderY, width = drawSize, height = drawSize, anchorX = anchorX, anchorY = anchorY, rotationDeg = -heading, alpha = 0.92 * alpha )
@@ -108,10 +114,10 @@ private fun drawMapNavContent(canvas: DashCanvas, box: DashRect, vpScale: Double
     }
 
     if (isActive) {
-        drawNavRouteRibbon( canvas = canvas, nav = nav, riderX = riderX, riderY = riderY, vpScale = vpScale, alpha = alpha, accent = accent, pal = pal )
+        drawNavRouteRibbon( canvas = canvas, nav = nav, riderX = riderX, riderY = riderY, vpScale = mapVpScale, alpha = alpha, accent = accent, pal = pal )
     }
 
-    drawNavRiderDelta(canvas = canvas, x = riderX, y = riderY, vpScale = vpScale, alpha = alpha, accent = accent)
+    drawNavRiderDelta(canvas = canvas, x = riderX, y = riderY, vpScale = mapVpScale, alpha = alpha, accent = accent)
     drawNavNorthMarker( canvas = canvas, mapRect = mapRect, riderX = riderX, riderY = riderY, vpScale = vpScale, alpha = alpha, headingDeg = heading, pal = pal )
 
     // 4-edge OLED/Cluster scrims so map edges melt seamlessly into `pal.bgPrimary` with ZERO web box frame!
