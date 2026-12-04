@@ -74,22 +74,21 @@ fun drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, reactiveF
         canvas.drawText(text = navDir, x = compassCX, y = compassCY, size = mSp(m, 26.0), weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.CENTER, monoDigits = false, glowColor = rgba(0.0, 224.0, 255.0, 0.42))
         canvas.drawText(text = "${iMax(0, roundInt(navHeading))}°", x = compassCX, y = compassCY + mHy(m, 24.0), size = mSp(m, 13.0), weight = DashFontWeight.BOLD, color = pal.textSecondary, align = DashTextAlign.CENTER, monoDigits = true)
 
-        // Tire pressure overlay (top-left, under the turn arrow) — required by Spec v3.2 TPMS test
+        // Tire pressure overlay (tight to the top-left corner) — required by Spec v3.2 TPMS test
         // and surfaced during navigation for rider safety.
         if (hasPriorityTirePressure(ctx)) {
-            drawTirePressureWidget( canvas = canvas, rect = DashRect(x = work.minX + mWx(m, 12.0), y = work.minY + mHy(m, 70.0), width = dMax(mWx(m, 150.0), work.width * 0.20), height = mHy(m, 22.0)), ctx = ctx, pal = pal, showFrame = false )
+            drawTirePressureWidget( canvas = canvas, rect = DashRect(x = work.minX + mWx(m, 4.0), y = work.minY + mHy(m, 4.0), width = dMax(mWx(m, 150.0), work.width * 0.20), height = mHy(m, 22.0)), ctx = ctx, pal = pal, showFrame = false )
         }
 
-        // Speed (right side, mid-height) — the primary readout during navigation.
-        // Positioned in the open map area (clear of the top turn banner and the bottom
-        // footer distance/time) so the enlarged map never covers it.
+        // Speed (bottom-left, above the remaining-distance footer) — placed in the red-circle
+        // spot the rider asked for: left-aligned near the lower-left, clear of the footer line.
         val speed = iMax(0, roundInt(ctx.s.speedKmh))
-        val speedPt = dMin(mSp(m,if (speed >= 100) 64.0 else 78.0), work.width * 0.20)
-        val speedX = work.maxX - mWx(m, 16.0)
-        val speedY = work.minY + mHy(m, 190.0)
-        canvas.drawRadialGlow(cx = speedX, cy = speedY, radius = mPx(m, 150.0), innerColor = rgba(0.0, 0.0, 0.0, 0.66), outerColor = rgba(0.0, 0.0, 0.0, 0.0))
-        canvas.drawText(text = "${speed}", x = speedX, y = speedY, size = speedPt, weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.RIGHT, monoDigits = true, glowColor = rgba(0.0, 0.0, 0.0, 0.90))
-        canvas.drawText(text = "km/h", x = speedX, y = speedY + mHy(m, 23.0), size = mSp(m, 14.0), weight = DashFontWeight.BOLD, color = pal.accentPrimary, align = DashTextAlign.RIGHT)
+        val speedPt = dMin(mSp(m,if (speed >= 100) 56.0 else 68.0), work.width * 0.20)
+        val speedX = work.minX + mWx(m, 16.0)
+        val speedY = work.maxY - mHy(m, 60.0)
+        canvas.drawRadialGlow(cx = speedX, cy = speedY, radius = mPx(m, 120.0), innerColor = rgba(0.0, 0.0, 0.0, 0.66), outerColor = rgba(0.0, 0.0, 0.0, 0.0))
+        canvas.drawText(text = "${speed}", x = speedX, y = speedY, size = speedPt, weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.LEFT, monoDigits = true, glowColor = rgba(0.0, 0.0, 0.0, 0.90))
+        canvas.drawText(text = "km/h", x = speedX + speedPt * 0.62, y = speedY + mHy(m, 20.0), size = mSp(m, 14.0), weight = DashFontWeight.BOLD, color = pal.accentPrimary, align = DashTextAlign.LEFT)
 
         // NOTE: remaining distance/time is rendered by the shared NavViewportWidget footer.
         // Do NOT duplicate it here — drawing both caused overlapping text at bottom-left.
