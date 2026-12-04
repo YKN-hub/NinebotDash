@@ -266,31 +266,31 @@ public final class DarkMapTileProcessor {
         let lum = (r * 77 + g * 150 + b * 29) >> 8
 
         if b > r + 18 && b > 175 && sat > 18 {
-            return (28, 62, 104)
+            return (44, 88, 140)
         }
         if g > r + 10 && g >= b + 4 && lum > 150 {
-            return (34, 72, 50)
+            return (52, 100, 72)
         }
         if r > b + 28 && g > b + 12 && r > 200 {
-            return (104, 138, 178)
+            return (126, 160, 200)
         }
         if lum >= 249 && sat <= 6 {
-            return (78, 96, 122)
+            return (112, 132, 162)
         }
         if lum >= 224 && sat <= 18 {
-            return (44, 58, 78)
+            return (70, 88, 112)
         }
         if lum >= 186 {
             let k = max(0, min(255, 245 - lum))
-            let cr = min(255, 46 + (k * 3) / 5)
-            let cg = min(255, 60 + (k * 4) / 5)
-            let cb = min(255, 82 + k)
+            let cr = min(255, 62 + (k * 3) / 5)
+            let cg = min(255, 80 + (k * 4) / 5)
+            let cb = min(255, 104 + k)
             return (UInt8(cr), UInt8(cg), UInt8(cb))
         }
         let inv = max(0, min(255, 215 - lum))
-        let cr = min(170, 62 + inv / 3)
-        let cg = min(200, 84 + (inv * 2) / 5)
-        let cb = min(235, 116 + inv / 2)
+        let cr = min(190, 80 + inv / 3)
+        let cg = min(215, 104 + (inv * 2) / 5)
+        let cb = min(245, 138 + inv / 2)
         return (UInt8(cr), UInt8(cg), UInt8(cb))
     }
 }
