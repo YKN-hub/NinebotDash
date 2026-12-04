@@ -239,7 +239,7 @@ public final class AmapWebServiceClient {
         key rawKey: String,
         centerGcj02: NavigationGeoPoint,
         zoom: Int = 16,
-        sizePx: Int = 512
+        sizePx: Int = 1024
     ) -> URL? {
         let key = normalizedKey(rawKey)
         guard !key.isEmpty else { return nil }
@@ -256,7 +256,7 @@ public final class AmapWebServiceClient {
         key rawKey: String,
         centerGcj02: NavigationGeoPoint,
         zoom: Int = 16,
-        sizePx: Int = 512
+        sizePx: Int = 1024
     ) async throws -> Data {
         guard let url = Self.buildStaticMapURL(key: rawKey, centerGcj02: centerGcj02, zoom: zoom, sizePx: sizePx) else {
             throw AmapNavigationError.missingKey
