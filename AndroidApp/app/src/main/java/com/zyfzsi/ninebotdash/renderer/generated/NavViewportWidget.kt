@@ -99,7 +99,9 @@ private fun drawMapNavContent(canvas: DashCanvas, box: DashRect, vpScale: Double
     // (phone preview / 7") frames. `vpScale` alone is height-limited there, leaving black
     // bars at the sides. Route polylines are painted with the SAME widened scale below, so
     // streets and the turn ribbon stay locked 1:1 (no drift between raster and vector).
-    val mapVpScale = dMax(vpScale, mapRect.width / 228.0)
+    // The extra margin (÷165 instead of ÷228, ~1.38×) also covers the corners that get
+    // exposed when the raster is rotated around the rider anchor.
+    val mapVpScale = dMax(vpScale, mapRect.width / 165.0)
 
     drawNavHorizonGrid( canvas = canvas, riderX = riderX, riderY = riderY, vpScale = vpScale, headingDeg = heading, accent = accent, alpha = alpha )
 
