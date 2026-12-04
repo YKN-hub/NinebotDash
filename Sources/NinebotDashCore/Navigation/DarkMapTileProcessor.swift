@@ -15,7 +15,7 @@ public final class DarkMapTileProcessor {
         public let token: Int
     }
 
-    public static let tileZoom = 16
+    public static let tileZoom = 17
     public static let tileSizePx = 1024
     public static let gridStepPx = 128.0
     private static let maxCachedTiles = 24
