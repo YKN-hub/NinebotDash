@@ -30,8 +30,8 @@ import Foundation
 private func amapNavigationChineseHeading(_ degrees: Double) -> String {
     let dirs = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
     var d = degrees
-    while d < 0.0 { d += 360.0 }
-    while d >= 360.0 { d -= 360.0 }
+    while (d < 0.0) { d += 360.0 }
+    while (d >= 360.0) { d -= 360.0 }
     let idx = roundInt((d + 22.5) / 45.0) % 8
     return dirs[idx]
 }
@@ -82,6 +82,16 @@ public func drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, r
         canvas.drawRadialGlow(cx: compassCX, cy: compassCY, radius: mPx(m, 70.0), innerColor: rgba(0.0, 0.0, 0.0, 0.72), outerColor: rgba(0.0, 0.0, 0.0, 0.0))
         canvas.drawText(text: navDir, x: compassCX, y: compassCY, size: mSp(m, 26.0), weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.center, monoDigits: false, glowColor: rgba(0.0, 224.0, 255.0, 0.42))
         canvas.drawText(text: "\(iMax(0, roundInt(navHeading)))°", x: compassCX, y: compassCY + mHy(m, 24.0), size: mSp(m, 13.0), weight: DashFontWeight.bold, color: pal.textSecondary, align: DashTextAlign.center, monoDigits: true)
+
+        // Tire pressure overlay (top-left, under the turn arrow) — required by Spec v3.2 TPMS test
+        // and surfaced during navigation for rider safety.
+        if hasPriorityTirePressure(ctx) {
+            drawTirePressureWidget(
+                canvas: canvas,
+                rect: DashRect(x: work.minX + mWx(m, 12.0), y: work.minY + mHy(m, 70.0), width: dMax(mWx(m, 150.0), work.width * 0.20), height: mHy(m, 22.0)),
+                ctx: ctx, pal: pal, showFrame: false
+            )
+        }
 
         // Speed (top-right) — the primary readout during navigation.
         let speed = iMax(0, roundInt(ctx.s.speedKmh))
