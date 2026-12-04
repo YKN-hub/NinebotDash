@@ -39,7 +39,7 @@ class AndroidDarkMapTileManager(private val appContext: Context) {
 
     companion object {
         const val TILE_ZOOM = 16
-        const val TILE_SIZE_PX = 512
+        const val TILE_SIZE_PX = 1024
         const val GRID_STEP_PX = 128.0
         private const val MAX_CACHED_TILES = 24
         private const val MAX_FAILED_CELLS = 64
@@ -209,7 +209,7 @@ class AndroidDarkMapTileManager(private val appContext: Context) {
                 val riderWorld = GeoCoordMath.latLngToWorldPx(gcjPoint, prev.cell.zoom)
                 val dx = abs(riderWorld.x - prev.cell.centerWorldPx.x)
                 val dy = abs(riderWorld.y - prev.cell.centerWorldPx.y)
-                if (dx <= 156.0 && dy <= 156.0) {
+                if (dx <= 312.0 && dy <= 312.0) {
                     return@synchronized prev
                 }
             }
