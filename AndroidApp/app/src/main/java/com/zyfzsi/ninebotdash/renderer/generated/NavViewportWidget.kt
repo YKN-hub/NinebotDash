@@ -89,18 +89,16 @@ private fun drawMapNavContent(canvas: DashCanvas, box: DashRect, vpScale: Double
     val bgCol = if (pal.isDark) withAlpha(pal.bgPrimary, alpha) else rgba(14.0, 22.0, 36.0, alpha)
     canvas.fillRect(rect = box, color = bgCol)
 
-    val headerReserved = 44.0 * vpScale
-    val mapRect = DashRect(x = box.x, y = box.y + headerReserved, width = box.width, height = dMax(20.0, box.height - headerReserved))
+    val headerReserved = 0.0
+    val mapRect = DashRect(x = box.x, y = box.y, width = box.width, height = box.height)
     val riderX = box.midX
     val riderY = box.y + box.height * 0.718
     val heading = if ((nav.hasMapBackdrop || isActive)) nav.mapHeadingDeg else s.headingDegrees
 
-    // Full-bleed map scale: widen-only so the raster covers the viewport width on wide
-    // (phone preview / 7") frames. `vpScale` alone is height-limited there, leaving black
-    // bars at the sides. Route polylines are painted with the SAME widened scale below, so
-    // streets and the turn ribbon stay locked 1:1 (no drift between raster and vector).
-    // The extra margin (÷165 instead of ÷228, ~1.38×) also covers the corners that get
-    // exposed when the raster is rotated around the rider anchor.
+    // Full-bleed map scale: widen-only so the raster covers the viewport width. `vpScale`
+    // alone is height-limited there, leaving black bars at the sides. Route polylines are
+    // painted with the SAME widened scale below, so streets and the turn ribbon stay locked
+    // 1:1 (no drift between raster and vector).
     val mapVpScale = dMax(vpScale, mapRect.width / 165.0)
 
     drawNavHorizonGrid( canvas = canvas, riderX = riderX, riderY = riderY, vpScale = vpScale, headingDeg = heading, accent = accent, alpha = alpha )
@@ -128,7 +126,7 @@ private fun drawMapNavContent(canvas: DashCanvas, box: DashRect, vpScale: Double
     val botScrimH = 34.0 * vpScale
     val sideScrimW = 16.0 * vpScale
 
-    canvas.fillLinearGradient( rect = DashRect(x = box.x, y = box.y, width = box.width, height = topScrimH), x1 = box.midX, y1 = box.y, x2 = box.midX, y2 = box.y + topScrimH, colors = listOf(withAlpha(scrimBase, 0.97 * alpha), withAlpha(scrimBase, 0.84 * alpha), withAlpha(scrimBase, 0.0)), locations = listOf(0.0, 0.72, 1.0) )
+    canvas.fillLinearGradient( rect = DashRect(x = box.x, y = box.y, width = box.width, height = topScrimH), x1 = box.midX, y1 = box.y, x2 = box.midX, y2 = box.y + topScrimH, colors = listOf(withAlpha(scrimBase, 0.70 * alpha), withAlpha(scrimBase, 0.40 * alpha), withAlpha(scrimBase, 0.0)), locations = listOf(0.0, 0.62, 1.0) )
     canvas.fillLinearGradient( rect = DashRect(x = box.x, y = box.y + box.height - botScrimH, width = box.width, height = botScrimH), x1 = box.midX, y1 = box.maxY - botScrimH, x2 = box.midX, y2 = box.maxY, colors = listOf(withAlpha(scrimBase, 0.0), withAlpha(scrimBase, 0.84 * alpha), withAlpha(scrimBase, 0.98 * alpha)), locations = listOf(0.0, 0.58, 1.0) )
     if (pal.isDark) {
         canvas.fillLinearGradient( rect = DashRect(x = box.x, y = box.y, width = sideScrimW, height = box.height), x1 = box.x, y1 = box.midY, x2 = box.x + sideScrimW, y2 = box.midY, colors = listOf(withAlpha(scrimBase, 0.82 * alpha), withAlpha(scrimBase, 0.0)), locations = listOf(0.0, 1.0) )
