@@ -28,9 +28,11 @@ import Foundation
 
 // Chinese compass direction for a heading in degrees (north-clocked, 8 sectors).
 private func amapNavigationChineseHeading(_ degrees: Double) -> String {
-    let normalized = ((degrees.truncatingRemainder(dividingBy: 360.0)) + 360.0).truncatingRemainder(dividingBy: 360.0)
     let dirs = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
-    let idx = Int((normalized + 22.5) / 45.0) % 8
+    var d = degrees
+    while d < 0.0 { d += 360.0 }
+    while d >= 360.0 { d -= 360.0 }
+    let idx = roundInt((d + 22.5) / 45.0) % 8
     return dirs[idx]
 }
 
