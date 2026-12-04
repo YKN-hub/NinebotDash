@@ -68,7 +68,7 @@ class AmapWebServiceClient(
             rawKey: String,
             centerGcj02: NavigationGeoPoint,
             zoom: Int = 16,
-            sizePx: Int = 512
+            sizePx: Int = 1024
         ): String? {
             val key = normalizedKey(rawKey)
             if (key.isEmpty()) return null
@@ -374,7 +374,7 @@ class AmapWebServiceClient(
         rawKey: String,
         centerGcj02: NavigationGeoPoint,
         zoom: Int = 16,
-        sizePx: Int = 512
+        sizePx: Int = 1024
     ): ByteArray {
         val urlStr = buildStaticMapUrl(rawKey, centerGcj02, zoom, sizePx)
             ?: throw AmapNavigationException("MISSING_KEY", "请先配置您自己的高德地图 Key")
