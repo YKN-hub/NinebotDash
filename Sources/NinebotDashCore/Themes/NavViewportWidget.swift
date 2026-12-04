@@ -159,7 +159,7 @@ private func drawMapNavContent(
             rotationDeg: -heading,
             alpha: 0.92 * alpha
         )
-        canvas.fillRect(rect: box, color: rgba(2.0, 5.0, 11.0, 0.24 * alpha))
+        canvas.fillRect(rect: box, color: rgba(2.0, 5.0, 11.0, 0.10 * alpha))
     }
 
     if isActive {
