@@ -433,7 +433,7 @@ public final class CyclingNavigationEngine {
                 cameraHeading = lookaheadRouteBearingLocked(fromIndex: bestSegIdx, fallback: smoothedHeadingDeg)
             }
 
-            let projZoom = tileAlignment?.zoom ?? 16
+            let projZoom = tileAlignment?.zoom ?? 17
             let tileMpp = GeoCoordMath.metersPerPixel(latitude: cameraGcj.latitude, zoom: projZoom)
             let effectiveScale = min(2.2, max(0.65, tileMpp / max(0.5, smoothedMetersPerPx)))
             let effectiveMpp = tileMpp / effectiveScale
@@ -832,7 +832,7 @@ public final class CyclingNavigationEngine {
         let tileProj: (hasTile: Bool, offX: Double, offY: Double, scale: Double, token: Int)
         let effectiveMpp: Double
         if !simpleMode, let gcj = gcjPoint {
-            let projZoom = tileAlignment?.zoom ?? 16
+            let projZoom = tileAlignment?.zoom ?? 17
             let tileMpp = GeoCoordMath.metersPerPixel(latitude: gcj.latitude, zoom: projZoom)
             let effScale = min(2.2, max(0.65, tileMpp / max(0.5, smoothedMetersPerPx)))
             effectiveMpp = tileMpp / effScale
