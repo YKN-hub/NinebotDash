@@ -89,16 +89,8 @@ fun drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, reactiveF
         canvas.drawText(text = "${speed}", x = speedX, y = speedY, size = speedPt, weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.RIGHT, monoDigits = true, glowColor = rgba(0.0, 0.0, 0.0, 0.90))
         canvas.drawText(text = "km/h", x = speedX, y = speedY + mHy(m, 23.0), size = mSp(m, 14.0), weight = DashFontWeight.BOLD, color = pal.accentPrimary, align = DashTextAlign.RIGHT)
 
-        // Remaining ETA + distance (left side, above the bottom edge).
-        val navState = ctx.effectiveNav
-        val remainDistText = navFormatRemainingDist(navState.remainingDistanceMeters)
-        val etaText = navFormatRemainingTime(navState.remainingDurationSeconds)
-        val etaX = work.minX + mWx(m, 14.0)
-        val etaY = work.maxY - mHy(m, 58.0)
-        canvas.drawRadialGlow(cx = etaX + mWx(m, 60.0), cy = etaY + mHy(m, 20.0), radius = mPx(m, 110.0), innerColor = rgba(0.0, 0.0, 0.0, 0.70), outerColor = rgba(0.0, 0.0, 0.0, 0.0))
-        canvas.drawText(text = "剩余", x = etaX, y = etaY - mHy(m, 22.0), size = mSp(m, 12.5), weight = DashFontWeight.BOLD, color = pal.textMuted, align = DashTextAlign.LEFT)
-        canvas.drawText(text = remainDistText, x = etaX, y = etaY, size = mSp(m, 30.0), weight = DashFontWeight.HEAVY, color = pal.textPrimary, align = DashTextAlign.LEFT, monoDigits = true, glowColor = rgba(0.0, 0.0, 0.0, 0.85))
-        canvas.drawText(text = "预计 ${etaText}", x = etaX, y = etaY + mHy(m, 22.0), size = mSp(m, 15.0), weight = DashFontWeight.BOLD, color = pal.accentPrimary, align = DashTextAlign.LEFT, monoDigits = true)
+        // NOTE: remaining distance/time is rendered by the shared NavViewportWidget footer.
+        // Do NOT duplicate it here — drawing both caused overlapping text at bottom-left.
 
         // Power load-out + voltage (bottom-right) — kept fully inside the work rect so the
         // voltage line never spills past the bottom edge and collide with the watt value.
