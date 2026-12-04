@@ -12,6 +12,11 @@ on:
         description: "发布标签（如 v1.4.2；留空则仅运行构建与测试，不创建 GitHub Release）"
         required: false
         default: ""
+      auto_release:
+        description: "构建后自动发布到本仓库的 Releases（留空 release_tag 时会自动生成一个）"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -79,6 +84,8 @@ jobs:
             RELEASE_TAG="${GITHUB_REF#refs/tags/}"
           elif [[ -n "${{ inputs.release_tag }}" ]]; then
             RELEASE_TAG="${{ inputs.release_tag }}"
+          elif [[ "${{ inputs.auto_release }}" == "true" ]]; then
+            RELEASE_TAG="v${VERSION}-build${BUILD}-$(echo "${GITHUB_REF_NAME}" | sed 's/[^a-zA-Z0-9._-]/-/g')"
           else
             RELEASE_TAG=""
           fi
@@ -173,7 +180,7 @@ jobs:
 
   publish-release:
     needs: [build-ipa, build-apk]
-    if: github.repository == 'zyfzsi/NinebotDash' && needs.build-ipa.outputs.release_tag != ''
+    if: needs.build-ipa.outputs.release_tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
