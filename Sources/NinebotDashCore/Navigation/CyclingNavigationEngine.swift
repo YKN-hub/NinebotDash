@@ -690,15 +690,15 @@ public final class CyclingNavigationEngine {
 
     private func selectHudMetersPerPx(speedKmh: Double, distToTurnMeters: Double) -> Double {
         if distToTurnMeters > 0.0 && distToTurnMeters < 110.0 {
-            return 1.25
+            return 0.90
         }
         if speedKmh >= 42.0 {
-            return 2.30
+            return 1.55
         }
         if speedKmh >= 24.0 {
-            return 1.80
+            return 1.20
         }
-        return 1.45
+        return 0.95
     }
 
     private func projectMercatorPoint(
@@ -806,7 +806,7 @@ public final class CyclingNavigationEngine {
         let offY = cameraWorld.y - tile.centerWorldPx.y
         // Check rotated viewport reach (198 px max corner radius from rider anchor) against 256 px tile half-size
         let maxReachSrcPx = 198.0 / max(0.65, effectiveScale)
-        let maxAllowedOffset = max(96.0, 256.0 - maxReachSrcPx * 0.55)
+        let maxAllowedOffset = max(192.0, 512.0 - maxReachSrcPx * 0.55)
         if abs(offX) > maxAllowedOffset || abs(offY) > maxAllowedOffset {
             return (false, 0.0, 0.0, 1.0, 0)
         }
