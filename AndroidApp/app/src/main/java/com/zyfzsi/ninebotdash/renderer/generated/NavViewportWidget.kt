@@ -112,7 +112,7 @@ private fun drawMapNavContent(canvas: DashCanvas, box: DashRect, vpScale: Double
         val anchorX = 0.5 + (nav.mapBackdropOffsetX / tilePx)
         val anchorY = 0.5 + (nav.mapBackdropOffsetY / tilePx)
         canvas.drawImage( name = "__nav_map_backdrop", cx = riderX, cy = riderY, width = drawSize, height = drawSize, anchorX = anchorX, anchorY = anchorY, rotationDeg = -heading, alpha = 0.92 * alpha )
-        canvas.fillRect(rect = box, color = rgba(2.0, 5.0, 11.0, 0.24 * alpha))
+        canvas.fillRect(rect = box, color = rgba(2.0, 5.0, 11.0, 0.10 * alpha))
     }
 
     if (isActive) {
