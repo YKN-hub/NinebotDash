@@ -113,11 +113,12 @@ public func drawAmapNavigationTheme(canvas: DashCanvas, powerFX: PowerFXState, r
         canvas.drawText(text: remainDistText, x: etaX, y: etaY, size: mSp(m, 30.0), weight: DashFontWeight.heavy, color: pal.textPrimary, align: DashTextAlign.left, monoDigits: true, glowColor: rgba(0.0, 0.0, 0.0, 0.85))
         canvas.drawText(text: "预计 \(etaText)", x: etaX, y: etaY + mHy(m, 22.0), size: mSp(m, 15.0), weight: DashFontWeight.bold, color: pal.accentPrimary, align: DashTextAlign.left, monoDigits: true)
 
-        // Power load-out + voltage (bottom-right).
-        let loadY = work.maxY - mHy(m, 46.0)
-        drawSharedLoadReadoutWidget(canvas: canvas, slot: SlotPlacement(rect: DashRect(x: work.maxX - mWx(m, 200.0), y: loadY, width: mWx(m, 180.0), height: mHy(m, 58.0)), alpha: 1.0, scale: 1.0), ctx: ctx, pal: pal, skew: 0.0, showSubtitle: false)
+        // Power load-out + voltage (bottom-right) — kept fully inside the work rect so the
+        // voltage line never spills past the bottom edge and collide with the watt value.
+        let loadY = work.maxY - mHy(m, 90.0)
+        drawSharedLoadReadoutWidget(canvas: canvas, slot: SlotPlacement(rect: DashRect(x: work.maxX - mWx(m, 200.0), y: loadY, width: mWx(m, 180.0), height: mHy(m, 64.0)), alpha: 1.0, scale: 1.0), ctx: ctx, pal: pal, skew: 0.0, showSubtitle: false)
         if let vt = ctx.battery.voltageText {
-            canvas.drawText(text: vt, x: work.maxX - mWx(m, 16.0), y: loadY + mHy(m, 58.0), size: mSp(m, 14.0), weight: DashFontWeight.bold, color: pal.textSecondary, align: DashTextAlign.right, monoDigits: true)
+            canvas.drawText(text: vt, x: work.maxX - mWx(m, 16.0), y: loadY + mHy(m, 74.0), size: mSp(m, 14.0), weight: DashFontWeight.bold, color: pal.textSecondary, align: DashTextAlign.right, monoDigits: true)
         }
     } else {
         let stage = resolveResponsiveStage(ctx: ctx, policy: UpperLayoutPolicy.expandHeroWhenNoNav)
