@@ -127,8 +127,9 @@ private func drawMapNavContent(
     // Full-bleed map scale: widen-only so the raster covers the viewport width. `vpScale`
     // alone is height-limited there, leaving black bars at the sides. Route polylines are
     // painted with the SAME widened scale below, so streets and the turn ribbon stay locked
-    // 1:1 (no drift between raster and vector).
-    let mapVpScale = dMax(vpScale, mapRect.width / 165.0)
+    // 1:1 (no drift between raster and vector). Kept at /228 — pushing wider (e.g. /165)
+    // over-magnifies the 1024px raster into visible blurry blocks.
+    let mapVpScale = dMax(vpScale, mapRect.width / 228.0)
 
     drawNavHorizonGrid(
         canvas: canvas,
