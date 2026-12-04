@@ -38,7 +38,7 @@ class AndroidDarkMapTileManager(private val appContext: Context) {
     )
 
     companion object {
-        const val TILE_ZOOM = 16
+        const val TILE_ZOOM = 17
         const val TILE_SIZE_PX = 1024
         const val GRID_STEP_PX = 128.0
         private const val MAX_CACHED_TILES = 24
