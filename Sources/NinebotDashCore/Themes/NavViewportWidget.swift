@@ -118,18 +118,16 @@ private func drawMapNavContent(
     let bgCol = pal.isDark ? withAlpha(pal.bgPrimary, alpha) : rgba(14.0, 22.0, 36.0, alpha)
     canvas.fillRect(rect: box, color: bgCol)
 
-    let headerReserved = 44.0 * vpScale
-    let mapRect = DashRect(x: box.x, y: box.y + headerReserved, width: box.width, height: dMax(20.0, box.height - headerReserved))
+    let headerReserved = 0.0
+    let mapRect = DashRect(x: box.x, y: box.y, width: box.width, height: box.height)
     let riderX = box.midX
     let riderY = box.y + box.height * 0.718
     let heading = (nav.hasMapBackdrop || isActive) ? nav.mapHeadingDeg : s.headingDegrees
 
-    // Full-bleed map scale: widen-only so the raster covers the viewport width on wide
-    // (phone preview / 7") frames. `vpScale` alone is height-limited there, leaving black
-    // bars at the sides. Route polylines are painted with the SAME widened scale below, so
-    // streets and the turn ribbon stay locked 1:1 (no drift between raster and vector).
-    // The extra margin (÷165 instead of ÷228, ~1.38×) also covers the corners that get
-    // exposed when the raster is rotated around the rider anchor.
+    // Full-bleed map scale: widen-only so the raster covers the viewport width. `vpScale`
+    // alone is height-limited there, leaving black bars at the sides. Route polylines are
+    // painted with the SAME widened scale below, so streets and the turn ribbon stay locked
+    // 1:1 (no drift between raster and vector).
     let mapVpScale = dMax(vpScale, mapRect.width / 165.0)
 
     drawNavHorizonGrid(
@@ -196,8 +194,8 @@ private func drawMapNavContent(
     canvas.fillLinearGradient(
         rect: DashRect(x: box.x, y: box.y, width: box.width, height: topScrimH),
         x1: box.midX, y1: box.y, x2: box.midX, y2: box.y + topScrimH,
-        colors: [withAlpha(scrimBase, 0.97 * alpha), withAlpha(scrimBase, 0.84 * alpha), withAlpha(scrimBase, 0.0)],
-        locations: [0.0, 0.72, 1.0]
+        colors: [withAlpha(scrimBase, 0.70 * alpha), withAlpha(scrimBase, 0.40 * alpha), withAlpha(scrimBase, 0.0)],
+        locations: [0.0, 0.62, 1.0]
     )
     canvas.fillLinearGradient(
         rect: DashRect(x: box.x, y: box.y + box.height - botScrimH, width: box.width, height: botScrimH),
