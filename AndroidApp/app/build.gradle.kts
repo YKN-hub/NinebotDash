@@ -63,6 +63,8 @@ android {
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
+                // Supports both JKS and PKCS12 keystores; CI provisions a PKCS12 (.p12) release keystore.
+                storeType = keystoreProps.getProperty("storeType") ?: "PKCS12"
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
