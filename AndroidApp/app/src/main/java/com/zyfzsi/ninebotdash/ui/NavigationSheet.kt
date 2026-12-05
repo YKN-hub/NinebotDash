@@ -78,6 +78,7 @@ fun NavigationSheet(
     onTravelModeChange: (NavigationTravelMode) -> Unit,
     onSimpleModeChange: (Boolean) -> Unit,
     onDarkMapBackdropChange: (Boolean) -> Unit,
+    onSdkMapBackdropChange: (Boolean) -> Unit,
     onDemoNavigationChange: (Boolean) -> Unit = {},
     onSearchSuggestions: (String) -> Unit,
     onSearchPlaces: (String) -> Unit,
@@ -331,6 +332,36 @@ fun NavigationSheet(
                         onCheckedChange = onDarkMapBackdropChange,
                         enabled = !state.navSimpleModeEnabled
                     )
+                }
+            }
+
+            // AMap SDK offscreen vector-map backdrop (crisp native rendering).
+            // Only offered when the SDK initialized successfully with the current key.
+            if (state.navSdkMapAvailable) {
+                DashCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "高清SDK底图（实验）",
+                                color = if (!state.navDarkMapBackdropEnabled) DashColors.TextSecondary else Color.White,
+                                fontSize = 13.5.sp
+                            )
+                            Text(
+                                "用高德SDK实时渲染矢量地图，比静态瓦片更清晰。需联网，较耗电",
+                                color = DashColors.TextSecondary,
+                                fontSize = 11.5.sp
+                            )
+                        }
+                        Switch(
+                            checked = state.navSdkMapBackdropEnabled,
+                            onCheckedChange = onSdkMapBackdropChange,
+                            enabled = !state.navSimpleModeEnabled && state.navDarkMapBackdropEnabled
+                        )
+                    }
                 }
             }
 
