@@ -85,6 +85,7 @@ import com.zyfzsi.ninebotdash.core.update.AppUpdateChecker
 import com.zyfzsi.ninebotdash.http.AndroidHttpPreviewServer
 import com.zyfzsi.ninebotdash.http.PreviewStatusPayload
 import com.zyfzsi.ninebotdash.nav.AndroidDarkMapTileManager
+import com.zyfzsi.ninebotdash.nav.AmapSdkInitializer
 import com.zyfzsi.ninebotdash.renderer.AndroidDashboardRenderer
 import com.zyfzsi.ninebotdash.renderer.screenProfile
 import com.zyfzsi.ninebotdash.sensor.AndroidLocationMotionProvider
@@ -194,6 +195,8 @@ data class DashboardUiState(
     val navTravelMode: NavigationTravelMode = NavigationTravelMode.ELECTROBIKE,
     val navDarkMapBackdropEnabled: Boolean = true,
     val navSimpleModeEnabled: Boolean = false,
+    val navSdkMapBackdropEnabled: Boolean = false,
+    val navSdkMapAvailable: Boolean = false,
     val navHudState: NavigationHUDState = NavigationHUDState(),
     val navSearchResults: List<NavigationPOI> = emptyList(),
     val navRecentDestinations: List<NavigationPOI> = emptyList(),
@@ -410,6 +413,10 @@ class DashboardRuntime private constructor(private val appContext: Context) {
     /** Demo-mode rain alert anchor so the shared banner can be previewed without a Key. */
     private var demoWeatherSinceSec: Double = 0.0
     private val darkMapTiles = AndroidDarkMapTileManager(appContext)
+    /** Offscreen AMap SDK vector-map renderer; only active when SDK backdrop is enabled. */
+    private var sdkMapRenderer: AmapSdkMapRenderer? = null
+    @Volatile
+    private var sdkMapLatest: Bitmap? = null
     @Volatile
     private var storedAmapKey: String = ""
     @Volatile
@@ -508,6 +515,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         val navMode = NavigationTravelMode.fromRaw(prefs.getString("nd_nav_travel_mode", NavigationTravelMode.ELECTROBIKE.rawValue))
         val navDarkMap = prefs.getBoolean("nd_nav_dark_map", true)
         val navSimpleMode = prefs.getBoolean("nd_nav_simple_mode", false)
+        val navSdkMap = prefs.getBoolean("nd_nav_sdk_map", false)
         val extCtrlCfg = loadStoredExternalControllerConfig()
         val bmsCfg = loadStoredBmsConfig()
         return DashboardUiState(
@@ -546,6 +554,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
             navTravelMode = navMode,
             navDarkMapBackdropEnabled = navDarkMap,
             navSimpleModeEnabled = navSimpleMode,
+            navSdkMapBackdropEnabled = navSdkMap,
             showWelcomeNotice = showWelcome,
             showWhatsNew = showWhatsNew,
             hasFineLocationPermission = sensorProvider.hasLocationPermission(),
@@ -2152,21 +2161,35 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                 navStatusNow == NavigationStatus.NAVIGATING ||
                 navStatusNow == NavigationStatus.REROUTING
             if (state.selectedTheme.capabilities.usesMapBackdrop && navSessionActive && !state.navSimpleModeEnabled && state.navDarkMapBackdropEnabled && tileQueryGcj != null && curKey.isNotEmpty()) {
-                val tile = darkMapTiles.resolveTile(
-                    gcjPoint = tileQueryGcj,
-                    apiKey = curKey,
-                    enabled = state.navDarkMapBackdropEnabled,
-                    uptimeSec = now
-                )
-                renderer.setDynamicMapBackdrop(tile?.bitmap)
-                if (tile != null) {
-                    tileAlign = NavigationTileAlignment(
-                        zoom = tile.cell.zoom,
-                        centerWorldPx = tile.cell.centerWorldPx,
-                        token = tile.token
+                val sdkBackdropOn = state.navSdkMapBackdropEnabled
+                if (sdkBackdropOn) {
+                    ensureSdkMapRenderer()
+                    sdkMapRenderer?.update(tileQueryGcj, liveCoord?.bearingDegrees ?: snap.headingDegrees)
+                    val sdkBmp = sdkMapLatest
+                    renderer.setDynamicMapBackdrop(sdkBmp)
+                    // No tile alignment: the SDK raster already contains the SDK-rendered base map,
+                    // and the vector route overlay is drawn by the theme on top. Route/raster alignment
+                    // for SDK mode is handled separately (the SDK centers the map on the rider, matching
+                    // the nav engine's rider-anchored projection).
+                    tileAlign = null
+                } else {
+                    val tile = darkMapTiles.resolveTile(
+                        gcjPoint = tileQueryGcj,
+                        apiKey = curKey,
+                        enabled = state.navDarkMapBackdropEnabled,
+                        uptimeSec = now
                     )
+                    renderer.setDynamicMapBackdrop(tile?.bitmap)
+                    if (tile != null) {
+                        tileAlign = NavigationTileAlignment(
+                            zoom = tile.cell.zoom,
+                            centerWorldPx = tile.cell.centerWorldPx,
+                            token = tile.token
+                        )
+                    }
                 }
             } else {
+                stopSdkMapRendererIfNeeded()
                 renderer.setDynamicMapBackdrop(null)
             }
             val navSessionBeforeUpdate = navSessionId.get()
@@ -3194,6 +3217,10 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                 navRecentDestinations = recents
             )
         }
+        // Probe SDK availability once the key is restored; drives the SDK-backdrop toggle.
+        if (savedKey.isNotEmpty()) {
+            probeSdkMapAvailability()
+        }
     }
 
     fun setNavTravelMode(mode: NavigationTravelMode) {
@@ -3215,6 +3242,55 @@ class DashboardRuntime private constructor(private val appContext: Context) {
             darkMapTiles.clearCache()
             renderer.setDynamicMapBackdrop(null)
         }
+    }
+
+    /** Enable the AMap SDK offscreen vector-map backdrop (crisp SDK rendering) vs legacy static tiles. */
+    fun setNavSdkMapBackdropEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("nd_nav_sdk_map", enabled).apply()
+        _uiState.update { it.copy(navSdkMapBackdropEnabled = enabled) }
+        if (enabled) {
+            darkMapTiles.clearCache()
+        } else {
+            stopSdkMapRendererIfNeeded()
+            renderer.setDynamicMapBackdrop(null)
+        }
+    }
+
+    /** Probe whether the AMap SDK can be initialized with the current key (drives the UI toggle availability). */
+    fun probeSdkMapAvailability() {
+        val key = storedAmapKey
+        val ok = key.isNotEmpty() && AmapSdkInitializer.ensure(key, appContext)
+        _uiState.update { it.copy(navSdkMapAvailable = ok) }
+        if (!ok) {
+            _uiState.update { it.copy(navSdkMapBackdropEnabled = false) }
+        }
+    }
+
+    /** Lazily start the offscreen SDK map renderer. Non-blocking: it self-posts to the main thread. */
+    private fun ensureSdkMapRenderer() {
+        if (sdkMapRenderer != null) return
+        val key = storedAmapKey
+        if (key.isEmpty()) return
+        if (!AmapSdkInitializer.ensure(key, appContext)) {
+            _uiState.update { it.copy(navSdkMapAvailable = false, navSdkMapBackdropEnabled = false) }
+            return
+        }
+        val r = AmapSdkMapRenderer(
+            appContext = appContext,
+            onBitmap = { bmp -> sdkMapLatest = bmp },
+            onLog = { msg -> appendLog(msg, "NAV") }
+        )
+        sdkMapRenderer = r
+        // start() internally posts all View/GL setup to the main thread; safe to call here.
+        r.start()
+    }
+
+    private fun stopSdkMapRendererIfNeeded() {
+        val r = sdkMapRenderer ?: return
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        main.post { r.stop() }
+        sdkMapRenderer = null
+        sdkMapLatest = null
     }
 
     fun setNavSimpleModeEnabled(enabled: Boolean) {
@@ -3508,6 +3584,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         navigationVoiceCoach.stop()
         navEngine.stopNavigation()
         darkMapTiles.clearCache()
+        stopSdkMapRendererIfNeeded()
         renderer.setDynamicMapBackdrop(null)
         renderExecutor.execute { frameGate.reset() }
         isReroutingInFlight = false
@@ -3538,6 +3615,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         navigationVoiceCoach.stop()
         navEngine.stopNavigation()
         darkMapTiles.clearCache()
+        stopSdkMapRendererIfNeeded()
         renderer.setDynamicMapBackdrop(null)
         isReroutingInFlight = false
         _uiState.update {
