@@ -559,6 +559,7 @@ fun MainScreen(
             onTravelModeChange = { runtime.setNavTravelMode(it) },
             onSimpleModeChange = { runtime.setNavSimpleModeEnabled(it) },
             onDarkMapBackdropChange = { runtime.setNavDarkMapBackdropEnabled(it) },
+            onSdkMapBackdropChange = { runtime.setNavSdkMapBackdropEnabled(it) },
             onDemoNavigationChange = { runtime.setDemoNavigationEnabled(it) },
             onSearchSuggestions = { runtime.searchNavigationSuggestions(it) },
             onSearchPlaces = { runtime.searchNavigationPlaces(it) },
